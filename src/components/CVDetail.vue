@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onBeforeUnmount } from 'vue'
-import { VuePDF, usePDF } from '@tato30/vue-pdf'
+import { VuePDF, usePDF } from './pdfViewer'
 import { information } from '@/data/information'
 const { pdf } = usePDF(information.cv)
 const loading = ref(true)

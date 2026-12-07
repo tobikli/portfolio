@@ -1,5 +1,4 @@
-import matter from 'gray-matter'
-import './polyfillBuffer'
+import type { MarkdownEntry } from './markdown'
 
 export interface ResearchEntry {
   title: string
@@ -10,9 +9,8 @@ export interface ResearchEntry {
   link?: string
 }
 
-const researchFiles = import.meta.glob('./content/research/*.md', {
+const researchFiles = import.meta.glob<MarkdownEntry<ResearchEntry>>('./content/research/*.md', {
   eager: true,
-  query: '?raw',
   import: 'default',
 })
 
@@ -21,8 +19,6 @@ const pdfFiles = import.meta.glob('./content/research/papers/*', {
   import: 'default',
 })
 
-type ResearchFrontmatter = Partial<ResearchEntry>
-
 function resolvePdf(name?: string | null) {
   if (!name) return null
 
@@ -30,10 +26,7 @@ function resolvePdf(name?: string | null) {
   return (match?.[1] as string) ?? null
 }
 
-function parseResearch(raw: string): ResearchEntry {
-  const { data } = matter(raw)
-  const frontmatter = data as ResearchFrontmatter
-
+function parseResearch({ data: frontmatter }: MarkdownEntry<ResearchEntry>): ResearchEntry {
   const pdfthesis = resolvePdf(frontmatter.pdfthesis) ?? ''
   const pdfpresentation = resolvePdf(frontmatter.pdfpresentation)
 
@@ -48,6 +41,6 @@ function parseResearch(raw: string): ResearchEntry {
 }
 
 export const researches: ResearchEntry[] = Object.entries(researchFiles)
-  .map(([path, raw]) => ({ path, entry: parseResearch(raw as string) }))
+  .map(([path, entry]) => ({ path, entry: parseResearch(entry) }))
   .sort((a, b) => (a.path < b.path ? 1 : -1))
   .map((item) => item.entry)

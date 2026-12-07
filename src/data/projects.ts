@@ -1,5 +1,4 @@
-import matter from 'gray-matter'
-import './polyfillBuffer'
+import type { MarkdownEntry } from './markdown'
 
 export interface Project {
   name: string
@@ -13,9 +12,8 @@ export interface Project {
   image?: string
 }
 
-const projectFiles = import.meta.glob('./content/projects/*.md', {
+const projectFiles = import.meta.glob<MarkdownEntry<Project>>('./content/projects/*.md', {
   eager: true,
-  query: '?raw',
   import: 'default',
 })
 
@@ -23,8 +21,6 @@ const projectImageFiles = import.meta.glob('./content/projects/images/*', {
   eager: true,
   import: 'default',
 }) as Record<string, string>
-
-type ProjectFrontmatter = Partial<Project>
 
 function resolveProjectImage(image: string | undefined) {
   if (!image) {
@@ -41,10 +37,7 @@ function resolveProjectImage(image: string | undefined) {
   return projectImageFiles[imagePath] ?? ''
 }
 
-function parseProject(raw: string) {
-  const { data, content } = matter(raw)
-  const frontmatter = data as ProjectFrontmatter
-
+function parseProject({ data: frontmatter, content }: MarkdownEntry<Project>) {
   return {
     name: frontmatter.name ?? '',
     shortName: frontmatter.shortName ?? frontmatter.name ?? '',
@@ -59,6 +52,6 @@ function parseProject(raw: string) {
 }
 
 export const projects: Project[] = Object.entries(projectFiles)
-  .map(([path, raw]) => ({ path, project: parseProject(raw as string) }))
+  .map(([path, entry]) => ({ path, project: parseProject(entry) }))
   .sort((a, b) => (a.path < b.path ? 1 : -1))
   .map((item) => item.project)

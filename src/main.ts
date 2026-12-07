@@ -1,20 +1,71 @@
 import './assets/main.css'
 
 import { createApp } from 'vue'
-import { createHead } from '@unhead/vue/client'
 import App from './App.vue'
 import router from './router'
 import { library } from '@fortawesome/fontawesome-svg-core'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { fas } from '@fortawesome/free-solid-svg-icons'
-import { far } from '@fortawesome/free-regular-svg-icons'
-import { fab } from '@fortawesome/free-brands-svg-icons'
+import {
+  faArrowLeft,
+  faBars,
+  faC,
+  faChevronDown,
+  faEllipsis,
+  faLocationDot,
+  faMoon,
+  faSun,
+  faVolumeHigh,
+  faVolumeXmark,
+  faXmark,
+} from '@fortawesome/free-solid-svg-icons'
+import {
+  faCss3Alt,
+  faDocker,
+  faGitAlt,
+  faGithub,
+  faHtml5,
+  faJava,
+  faJs,
+  faKubernetes,
+  faLinkedin,
+  faMastodon,
+  faPython,
+  faReact,
+  faReddit,
+  faSwift,
+  faVuejs,
+} from '@fortawesome/free-brands-svg-icons'
 
-library.add(fas, far, fab)
+library.add(
+  faArrowLeft,
+  faBars,
+  faC,
+  faChevronDown,
+  faEllipsis,
+  faLocationDot,
+  faMoon,
+  faSun,
+  faVolumeHigh,
+  faVolumeXmark,
+  faXmark,
+  faCss3Alt,
+  faDocker,
+  faGitAlt,
+  faGithub,
+  faHtml5,
+  faJava,
+  faJs,
+  faKubernetes,
+  faLinkedin,
+  faMastodon,
+  faPython,
+  faReact,
+  faReddit,
+  faSwift,
+  faVuejs,
+)
 
 const app = createApp(App)
-const head = createHead()
-app.use(head)
 app.component('font-awesome-icon', FontAwesomeIcon)
 
 app.use(router)

@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import { information } from '@/data/information'
-import { onMounted, ref } from 'vue'
+import { defineAsyncComponent, onMounted, ref } from 'vue'
 import { motion } from 'motion-v'
 import { showPopup } from '@/composables/usePopup'
 import AnimationButton from '@/components/AnimationButton.vue'
-import CVDetail from '@/components/CVDetail.vue'
 import ImageDetail from '@/components/ImageDetail.vue'
 import ImageWrapper from '@/components/ImageWrapper.vue'
 import ResearchOverview from '@/components/ResearchOverview.vue'
-import axios from 'axios'
 import { config } from '@/data/config'
 import CertificatesOverview from '@/components/CertificatesOverview.vue'
 import InterestsOverview from '@/components/InterestsOverview.vue'
+
+const CVDetail = defineAsyncComponent(() => import('@/components/CVDetail.vue'))
 
 const status = ref(information.status)
 
@@ -19,7 +19,11 @@ const tstoggle = ref(false)
 
 onMounted(async () => {
   try {
-    const response = (await axios.get(`${config.api}/status`)).data.response
+    const result = await fetch(`${config.api}/status`)
+    if (!result.ok) {
+      throw new Error(`Status request failed with HTTP ${result.status}`)
+    }
+    const { response } = await result.json()
     if (response) {
       status.value = response
     }

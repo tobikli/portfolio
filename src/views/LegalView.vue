@@ -16,7 +16,7 @@ const returnHome = () => {
             @click="returnHome"
             aria-label="Go back"
           >
-            <i class="pi pi-arrow-left"></i>
+            <font-awesome-icon icon="fa-solid fa-arrow-left" />
           </button>
           <h3>Legal Notice & Privacy Policy</h3>
         </div>

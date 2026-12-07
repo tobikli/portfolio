@@ -1,5 +1,4 @@
-import matter from 'gray-matter'
-import './polyfillBuffer'
+import type { MarkdownEntry } from './markdown'
 
 export interface EducationEntry {
   school: string
@@ -10,9 +9,8 @@ export interface EducationEntry {
   image?: string
 }
 
-const educationFiles = import.meta.glob('./content/education/*.md', {
+const educationFiles = import.meta.glob<MarkdownEntry<EducationEntry>>('./content/education/*.md', {
   eager: true,
-  query: '?raw',
   import: 'default',
 })
 
@@ -36,12 +34,7 @@ function resolveEducationImage(image: string | undefined) {
   return educationImageFiles[imagePath] ?? ''
 }
 
-type EducationFrontmatter = Partial<EducationEntry>
-
-function parseEducation(raw: string) {
-  const { data } = matter(raw)
-  const frontmatter = data as EducationFrontmatter
-
+function parseEducation({ data: frontmatter }: MarkdownEntry<EducationEntry>) {
   return {
     school: frontmatter.school ?? '',
     degree: frontmatter.degree ?? '',
@@ -53,6 +46,6 @@ function parseEducation(raw: string) {
 }
 
 export const education: EducationEntry[] = Object.entries(educationFiles)
-  .map(([path, raw]) => ({ path, entry: parseEducation(raw as string) }))
+  .map(([path, entry]) => ({ path, entry: parseEducation(entry) }))
   .sort((a, b) => (a.path < b.path ? 1 : -1))
   .map((item) => item.entry)

@@ -19,7 +19,7 @@ const scrollToNextAnchor = () => {
         ease: 'easeInOut',
       }"
     >
-      <i class="text-xl pi pi-chevron-down" />
+      <font-awesome-icon icon="fa-solid fa-chevron-down" class="text-xl" />
     </motion.button>
   </div>
 </template>

@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { defineAsyncComponent } from 'vue'
 import { certificates } from '@/data/certificates';
 import { showPopup } from '@/composables/usePopup'
-import CertificatesDetail from './CertificatesDetail.vue';
+
+const CertificatesDetail = defineAsyncComponent(() => import('./CertificatesDetail.vue'))
 </script>
 
 <template>

@@ -1,11 +1,11 @@
 # Build stage
-FROM node:26.13.0-alpine AS builder
+FROM node:26.14.0-alpine AS builder
 
 WORKDIR /app
 
 # Install dependencies
 COPY package*.json ./
-RUN npm install --global npm@12.2.1 && npm ci
+RUN npm install --global npm@12.2.3 && npm ci
 
 # Copy application source and build
 COPY . .

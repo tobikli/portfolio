@@ -44,7 +44,7 @@ Recommended: Node 20 (package.json engines covers ^20.19.0 or >=22.12.0).
 
 ## Toolchain and checks
 
-Use Node.js 26.13.0 (see `.nvmrc` or Volta) and npm 12.2.1. The Nix shell and Docker build also use Node.js 26.
+Use Node.js 26.14.0 (see `.nvmrc` or Volta) and npm 12.2.3. The Nix shell and Docker build also use Node.js 26.
 
 ```sh
 npm ci

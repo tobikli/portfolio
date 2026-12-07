@@ -155,9 +155,9 @@ onBeforeUnmount(() => {
         @click="toggleMobileMenu"
       >
         <Transition name="menu-icon" mode="out-in">
-          <i
+          <font-awesome-icon
             :key="isMobileMenuOpen ? 'close' : 'open'"
-            :class="isMobileMenuOpen ? 'pi pi-times' : 'pi pi-bars'"
+            :icon="isMobileMenuOpen ? 'fa-solid fa-xmark' : 'fa-solid fa-bars'"
           />
         </Transition>
       </button>

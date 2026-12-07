@@ -88,7 +88,7 @@ watch(
               @click="returnPopup"
               aria-label="Go back"
             >
-              <i class="pi pi-arrow-left"></i>
+              <font-awesome-icon icon="fa-solid fa-arrow-left" />
             </button>
             <h3 class="text-lg font-semibold">{{ popupState.title }}</h3>
           </div>
@@ -98,7 +98,7 @@ watch(
             aria-label="Close"
             :whileHover="{ rotate: 90 }"
           >
-            <i class="pi pi-times"></i>
+            <font-awesome-icon icon="fa-solid fa-xmark" />
           </motion.button>
         </header>
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { VuePDF, usePDF } from '@tato30/vue-pdf'
+import { VuePDF, usePDF } from './pdfViewer'
 import { ref, onBeforeUnmount } from 'vue'
 
 const props = defineProps<{

@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { defineAsyncComponent } from 'vue'
 import { researches } from '@/data/research'
 import { showPopup } from '@/composables/usePopup'
-import ResearchDetail from './ResearchDetail.vue'
+
+const ResearchDetail = defineAsyncComponent(() => import('./ResearchDetail.vue'))
 </script>
 
 <template>

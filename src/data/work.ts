@@ -1,5 +1,4 @@
-import matter from 'gray-matter'
-import './polyfillBuffer'
+import type { MarkdownEntry } from './markdown'
 
 export interface WorkEntry {
   place: string
@@ -10,9 +9,8 @@ export interface WorkEntry {
   image?: string
 }
 
-const workFiles = import.meta.glob('./content/work/*.md', {
+const workFiles = import.meta.glob<MarkdownEntry<WorkEntry>>('./content/work/*.md', {
   eager: true,
-  query: '?raw',
   import: 'default',
 })
 
@@ -36,12 +34,7 @@ function resolveWorkImage(image: string | undefined) {
   return workImageFiles[imagePath] ?? ''
 }
 
-type WorkFrontmatter = Partial<WorkEntry>
-
-function parseWork(raw: string) {
-  const { data } = matter(raw)
-  const frontmatter = data as WorkFrontmatter
-
+function parseWork({ data: frontmatter }: MarkdownEntry<WorkEntry>) {
   return {
     place: frontmatter.place ?? '',
     role: frontmatter.role ?? '',
@@ -53,6 +46,6 @@ function parseWork(raw: string) {
 }
 
 export const work: WorkEntry[] = Object.entries(workFiles)
-  .map(([path, raw]) => ({ path, entry: parseWork(raw as string) }))
+  .map(([path, entry]) => ({ path, entry: parseWork(entry) }))
   .sort((a, b) => (a.path < b.path ? 1 : -1))
   .map((item) => item.entry)

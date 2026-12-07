@@ -50,14 +50,10 @@ const toggleMusic = () => {
   <div class="toggle-menu fixed z-8999 bg-gray-600/7 backdrop-blur-xs grid grid-cols-1">
     <button
       @click="toggleMusic"
+      :aria-label="isMusicOn ? 'Mute music' : 'Play music'"
       class="inline-flex items-center justify-center w-10 h-10 hover:scale-105 transform-gpu transition cursor-hover"
     >
-      <span class="icon-cross-wrap">
-          <i class="pi pi-volume-up" />
-          <Transition name="strike">
-            <span v-if="!isMusicOn" class="strike-line" />
-          </Transition>
-        </span>
+      <font-awesome-icon :icon="isMusicOn ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark'" />
     </button>
     <div class="w-6 h-px bg-gray-500/40 mx-auto" />
     <button
@@ -66,7 +62,7 @@ const toggleMusic = () => {
     >
       <Transition name="icon-cross" mode="out-in">
         <span :key="isDark ? 'sun' : 'moon'" class="icon-cross-wrap">
-          <i :class="isDark ? 'pi pi-sun' : 'pi pi-moon'" />
+          <font-awesome-icon :icon="isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon'" />
         </span>
       </Transition>
     </button>
@@ -93,29 +89,5 @@ const toggleMusic = () => {
 .icon-cross-enter-from,
 .icon-cross-leave-to {
   opacity: 0;
-}
-
-.strike-line {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to top right,
-    transparent calc(50% - 1.4px),
-    currentColor calc(50% - 1.4px),
-    currentColor calc(50% + 1.4px),
-    transparent calc(50% + 1.4px)
-  );
-}
-
-.strike-enter-active {
-  animation: strike-in 0.2s ease forwards;
-}
-.strike-leave-active {
-  animation: strike-in 0.2s ease reverse forwards;
-}
-
-@keyframes strike-in {
-  from { clip-path: inset(0 100% 0 0); }
-  to   { clip-path: inset(0 0% 0 0); }
 }
 </style>

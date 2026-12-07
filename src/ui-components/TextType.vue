@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount, watch, computed, useTemplateRef } from 'vue'
-import { gsap } from 'gsap'
 
 interface TextTypeProps {
   className?: string
@@ -45,7 +44,6 @@ const currentCharIndex = ref(0)
 const isDeleting = ref(false)
 const currentTextIndex = ref(0)
 const isVisible = ref(!props.startOnVisible)
-const cursorRef = useTemplateRef('cursorRef')
 const containerRef = useTemplateRef('containerRef')
 
 const textArray = computed(() => (Array.isArray(props.text) ? props.text : [props.text]))
@@ -121,17 +119,6 @@ watch(
 )
 
 onMounted(() => {
-  if (props.showCursor && cursorRef.value) {
-    gsap.set(cursorRef.value, { opacity: 1 })
-    gsap.to(cursorRef.value, {
-      opacity: 0,
-      duration: props.cursorBlinkDuration,
-      repeat: -1,
-      yoyo: true,
-      ease: 'power2.inOut',
-    })
-  }
-
   if (props.startOnVisible && containerRef.value) {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -165,8 +152,8 @@ onBeforeUnmount(() => {
     </span>
     <span
       v-if="showCursor"
-      ref="cursorRef"
-      :class="`ml-1 inline-block opacity-100 ${
+      :style="{ animationDuration: `${cursorBlinkDuration}s` }"
+      :class="`typing-cursor ml-1 inline-block ${
         hideCursorWhileTyping &&
         (currentCharIndex < textArray[currentTextIndex]!.length || isDeleting)
           ? 'hidden'
@@ -177,3 +164,18 @@ onBeforeUnmount(() => {
     </span>
   </component>
 </template>
+
+<style scoped>
+.typing-cursor {
+  animation: cursor-blink 0.5s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate;
+}
+
+@keyframes cursor-blink {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+</style>
