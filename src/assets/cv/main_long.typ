@@ -2,7 +2,7 @@
 
 #let name = "Tobias Klingenberg"
 #let phone = "+49 178 8759080"
-#let email = "tobikli@pm.me"
+#let email = "tobias@klingenberg.dev"
 #let github = "tobikli"
 #let linkedin = "klingenberg"
 #let personal-site = "klingenberg.dev"
