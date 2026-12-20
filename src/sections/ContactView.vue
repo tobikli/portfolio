@@ -87,10 +87,10 @@ async function sendMessage() {
       <hr class="mt-10 border-black/40 dark:border-white/40" />
       <p class="mb-5 mt-5 text-md">or here</p>
       <form class="grid gap-4 p-6 bg-black/5 dark:bg-white/2 border border-black/20 dark:border-white/20 text-left" @submit.prevent="sendMessage">
-        <label for="contact-email">Your email</label>
-        <input id="contact-email" v-model="email" class="border-b pb-2 bg-transparent" type="email" maxlength="254" autocomplete="email" required />
-        <label for="contact-message">Your message</label>
-        <textarea id="contact-message" v-model="message" class="min-h-30 border-b pb-2 bg-transparent" maxlength="5000" required />
+        <label for="contact-email" class="sr-only">Your email</label>
+        <input id="contact-email" v-model="email" class="border-b pb-2 bg-transparent focus:outline-none focus:placeholder-transparent" type="email" placeholder="Your email" maxlength="254" autocomplete="email" required />
+        <label for="contact-message" class="sr-only">Your message</label>
+        <textarea id="contact-message" v-model="message" class="min-h-30 border-b pb-2 bg-transparent focus:outline-none focus:placeholder-transparent" placeholder="Your message" maxlength="5000" required />
         <div class="honeypot" aria-hidden="true"><label for="contact-website">Website</label><input id="contact-website" v-model="website" tabindex="-1" autocomplete="off" /></div>
         <div ref="widget" class="flex justify-center overflow-hidden" />
         <button class="p-3 border border-current disabled:opacity-50" type="submit" :disabled="!ready || !token || pending">{{ pending ? 'Sending…' : 'Send message' }}</button>
