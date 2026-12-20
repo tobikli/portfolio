@@ -33,8 +33,7 @@ Recommended: Node 20 (package.json engines covers ^20.19.0 or >=22.12.0).
 - Preview build: npm run preview
 
 ## Environment
-- VITE_GIT_HASH and VITE_GIT_BRANCH are set automatically by the npm scripts for build metadata; you normally do not need to set them manually.
-- SET VITE_BASE_URL as your site URL and VITE_GITHUB_URL as the repository hosting your instance
+The app has built-in defaults for the site URL, repository URL, API URL, version, and badge. To override them, copy `.env.example` to `.env` and edit the values. Mode-specific settings in `.env.development` and `.env.production` take precedence over `.env`; use `.env.local` or a mode-specific local file for local overrides.
 
 ## Tech Stack
 - Vue 3, Vite, TypeScript

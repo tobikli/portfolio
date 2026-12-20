@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const badgeText = import.meta.env.VITE_BADGE_TEXT
+const badgeText = import.meta.env.VITE_BADGE_TEXT ?? ''
 </script>
 
 <template>
