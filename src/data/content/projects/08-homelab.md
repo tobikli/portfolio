@@ -2,9 +2,9 @@
 name: Home Lab
 shortName: homelab
 shortDescription: Proxmox VM Cluster.
-date: 2026
+date: 2025
 tags: [Proxmox, VM, Net]
-link: https://twks.net
+link: https://web.twks.net
 status: finished
 image: twks.png
 ---
@@ -20,7 +20,7 @@ image: twks.png
 </p>
 
 <p>
-	Furthermore, the whole Server Infrastructure features User Management and SSO with Authentik with custom flows and access management and VM automation with Ansible.
+	Furthermore, the whole Server Infrastructure features User Management and SSO with custom flows and access management and VM automation.
 </p>
 
 <p>

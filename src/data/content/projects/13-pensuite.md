@@ -1,6 +1,6 @@
 ---
 name: PenSuite
-shortName: pensuite 
+shortName: pensuite
 shortDescription: CLI based WebSec tool.
 date: 2026
 tags: [Rust, Ratatui]
