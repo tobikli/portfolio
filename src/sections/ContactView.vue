@@ -92,7 +92,7 @@ async function sendMessage() {
         <label for="contact-message">Your message</label>
         <textarea id="contact-message" v-model="message" class="min-h-30 border-b pb-2 bg-transparent" maxlength="5000" required />
         <div class="honeypot" aria-hidden="true"><label for="contact-website">Website</label><input id="contact-website" v-model="website" tabindex="-1" autocomplete="off" /></div>
-        <div ref="widget" class="overflow-hidden" />
+        <div ref="widget" class="flex justify-center overflow-hidden" />
         <button class="p-3 border border-current disabled:opacity-50" type="submit" :disabled="!ready || !token || pending">{{ pending ? 'Sending…' : 'Send message' }}</button>
         <p v-if="feedback" role="status" class="text-sm">{{ feedback }}</p>
       </form>
