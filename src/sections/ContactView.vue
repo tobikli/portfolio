@@ -1,17 +1,79 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { information } from '@/data/information'
-import { showPopup } from '@/composables/usePopup'
+import { config } from '@/data/config'
+
+interface Turnstile {
+  render: (element: HTMLElement, options: Record<string, unknown>) => string
+  reset: (id: string) => void
+  remove: (id: string) => void
+}
+declare global { interface Window { turnstile?: Turnstile } }
 const email = ref('')
 const message = ref('')
+const website = ref('')
+const token = ref('')
+const feedback = ref('')
+const pending = ref(false)
+const ready = ref(false)
+const widget = ref<HTMLElement | null>(null)
+let widgetId: string | undefined
+let disposed = false
 
-const EMAIL_RGX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+onMounted(async () => {
+  try {
+    const response = await fetch(`${config.api}/contact/config`)
+    if (!response.ok) throw new Error('unavailable')
+    const { siteKey } = await response.json() as { siteKey: string }
+    await new Promise<void>((resolve, reject) => {
+      if (window.turnstile) return resolve()
+      const script = document.createElement('script')
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+      script.async = true
+      script.onload = () => resolve()
+      script.onerror = () => reject(new Error('verification unavailable'))
+      document.head.appendChild(script)
+    })
+    if (disposed || !widget.value || !window.turnstile) return
+    widgetId = window.turnstile.render(widget.value, {
+      sitekey: siteKey, action: 'contact',
+      callback: (value: string) => { token.value = value },
+      'expired-callback': () => { token.value = '' },
+      'error-callback': () => { token.value = ''; feedback.value = 'Verification failed. Please try again or email me directly.' },
+    })
+    ready.value = true
+  } catch {
+    feedback.value = 'The contact form is unavailable. Please email me directly.'
+  }
+})
+onBeforeUnmount(() => {
+  disposed = true
+  if (widgetId && window.turnstile) window.turnstile.remove(widgetId)
+})
 
-const sendMessage = () => {
-  if (EMAIL_RGX.test(email.value)) {
-    showPopup({ title: 'Under Construction', message: 'This feature is currently in development' })
-  } else {
-    showPopup({ title: 'Invalid Email', message: 'The email you provided is invalid, please provide a valid email address!' })
+async function sendMessage() {
+  if (!token.value || pending.value) return
+  pending.value = true
+  feedback.value = ''
+  try {
+    const response = await fetch(`${config.api}/contact`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email.value, message: message.value, website: website.value, token: token.value }),
+    })
+    if (!response.ok) {
+      const result = await response.json().catch(() => ({})) as { error?: string }
+      throw new Error(result.error || 'Unable to send your message. Please try again.')
+    }
+    email.value = ''
+    message.value = ''
+    website.value = ''
+    feedback.value = 'Your message has been sent. Thank you!'
+  } catch (error) {
+    feedback.value = error instanceof Error ? error.message : 'Unable to send your message. Please try again.'
+  } finally {
+    token.value = ''
+    if (widgetId && window.turnstile) window.turnstile.reset(widgetId)
+    pending.value = false
   }
 }
 </script>
@@ -21,65 +83,23 @@ const sendMessage = () => {
     <div class="w-full max-w-sm text-center">
       <h1 class="text-3xl mb-12">Contact</h1>
       <p class="text-md mb-5">Contact me directly</p>
-      <a
-        class="hover:underline border border-black/40 dark:border-white/40 p-3"
-        :href="'mailto:' + information.mail"
-        >{{ information.mail }}</a
-      >
+      <a class="hover:underline border border-black/40 dark:border-white/40 p-3" :href="'mailto:' + information.mail">{{ information.mail }}</a>
       <hr class="mt-10 border-black/40 dark:border-white/40" />
       <p class="mb-5 mt-5 text-md">or here</p>
-      <div class="grid p-10 bg-black/5 dark:bg-white/2 border border-black/20 hover:border-black/50 dark:hover:border-white/50 dark:border-white/20">
-        <input
-          class="border-b mb-5 pb-2 focus:outline-none focus:"
-          type="email"
-          placeholder="Your email"
-          v-model="email"
-        />
-        <textarea
-          class="max-h-50 min-h-30 border-b mb-5 pb-2 focus:outline-none focus:"
-          placeholder="Your message"
-          v-model="message"
-        />
-        <button class="anim p-6 cursor-hover" @click="sendMessage()" type="submit">
-          Submit
-        </button>
-      </div>
+      <form class="grid gap-4 p-6 bg-black/5 dark:bg-white/2 border border-black/20 dark:border-white/20 text-left" @submit.prevent="sendMessage">
+        <label for="contact-email">Your email</label>
+        <input id="contact-email" v-model="email" class="border-b pb-2 bg-transparent" type="email" maxlength="254" autocomplete="email" required />
+        <label for="contact-message">Your message</label>
+        <textarea id="contact-message" v-model="message" class="min-h-30 border-b pb-2 bg-transparent" maxlength="5000" required />
+        <div class="honeypot" aria-hidden="true"><label for="contact-website">Website</label><input id="contact-website" v-model="website" tabindex="-1" autocomplete="off" /></div>
+        <div ref="widget" class="overflow-hidden" />
+        <button class="p-3 border border-current disabled:opacity-50" type="submit" :disabled="!ready || !token || pending">{{ pending ? 'Sending…' : 'Send message' }}</button>
+        <p v-if="feedback" role="status" class="text-sm">{{ feedback }}</p>
+      </form>
     </div>
   </div>
 </template>
 
 <style scoped>
-button.anim {
-  position: relative;
-  display: inline-block;
-  line-height: 0.2;
-  color: inherit;
-}
-
-button.anim::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: 8px;
-  transform: translateX(-50%) scaleX(0);
-  transform-origin: center;
-  width: calc(25%);
-  height: 1px;
-  background: currentColor;
-  opacity: 1;
-  transition:
-    transform 180ms cubic-bezier(0.2, 0.9, 0.4, 1),
-    opacity 120ms;
-  border-radius: 2px;
-  pointer-events: none;
-}
-
-button.anim:hover::after,
-button.anim:focus::after,
-button.anim.active::after {
-  transform: translateX(-50%) scaleX(1);
-}
-button.anim:active::after {
-  transition-duration: 120ms;
-}
+.honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 </style>

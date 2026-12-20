@@ -8,8 +8,6 @@ const prefixLength = prefix.length
 const outputRef = ref<HTMLTextAreaElement | null>(null)
 const inputRef = ref<HTMLInputElement | null>(null)
 
-let adminCode: string | undefined
-let name: string | undefined
 
 const welcomeText = `
 Welcome to my Shell! ${version}
@@ -30,12 +28,12 @@ const sendCommandToServer = async (
 ) => {
   input.disabled = true
   try {
-    const response = await fetch(`${config.api}/shell-2`, {
+    const response = await fetch(`${config.api}/shell`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ input: command, admin: adminCode, name }),
+      body: JSON.stringify({ input: command }),
     })
 
     const data: unknown = await response.json()
@@ -44,12 +42,11 @@ const sendCommandToServer = async (
       if ('message' in data) {
         const msg = (data as { message?: string }).message ?? 'Unknown message'
         output.value += `\n${msg}`
-      } else if ('command' in data) {
-        const cmd = (data as { command?: string }).command
-        if (cmd) {
-          // Note: eval is kept to match existing behavior; be cautious.
-          eval(cmd)
-        }
+      } else if ('action' in data) {
+        const result = data as { action?: string; path?: string }
+        if (result.action === 'clear') output.value = ''
+        else if (result.action === 'pwd') output.value += `\n${window.location.href}`
+        else if (result.action === 'navigate' && result.path && ['/', '/#about', '/#projects', '/#contact'].includes(result.path)) window.location.href = result.path
       } else {
         output.value += '\nUnknown response format'
       }
@@ -80,10 +77,6 @@ onMounted(() => {
   if (!output || !input) return
 
   output.value = welcomeText
-  if (name) {
-    output.value += `\nWelcome back ${name}\n`
-  }
-
   input.value = prefix
   input.focus()
 

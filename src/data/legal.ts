@@ -53,9 +53,11 @@ export const legal = `
         <li>
           <h5 class="font-semibold">Contact</h5>
           <p class="mt-1">
-            If you contact me via email, the information you provide will be stored for the
-            purpose of processing your request. This data will not be shared with third parties
-            without your consent.
+            If you contact me by email or through the contact form, your email address and message
+            are used to handle your request. Form submissions are delivered through an email provider.
+            The form uses Cloudflare Turnstile to prevent abuse; Cloudflare receives technical data
+            associated with verification, including your IP address. Please review Cloudflare's
+            privacy information for details.
           </p>
         </li>
 
