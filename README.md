@@ -33,7 +33,7 @@ Recommended: Node 20 (package.json engines covers ^20.19.0 or >=22.12.0).
 - Preview build: npm run preview
 
 ## Environment
-The app has built-in defaults for the site URL, repository URL, API URL, version, and badge. To override them, copy `.env.example` to `.env` and edit the values. Mode-specific settings in `.env.development` and `.env.production` take precedence over `.env`; use `.env.local` or a mode-specific local file for local overrides.
+The app has built-in defaults for the site URL, repository URL, API URL, version, and badge. To override them, copy `.env.example` to `.env` and edit the values. The empty badge value in the example hides the badge in all modes; remove that line to use the mode-specific default.
 
 ## Tech Stack
 - Vue 3, Vite, TypeScript
@@ -58,7 +58,7 @@ The `minimatch` override keeps ESLint and its parsers on the patched 11.x releas
 
 ## Deployment badge
 
-Production builds hide the badge by default; `npm run dev` uses the `Develop` label from `.env.development`. Vite embeds `VITE_BADGE_TEXT` during the build, so changing the running Nginx container environment does not change an existing bundle.
+Production builds hide the badge by default; `npm run dev` uses the `Develop` label. Set `VITE_BADGE_TEXT` to override either default. Vite embeds it during the build, so changing the running Nginx container environment does not change an existing bundle.
 
 To rebuild with no badge using Compose:
 
